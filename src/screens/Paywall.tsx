@@ -35,6 +35,9 @@ const FEATURES: { icon: string; title: string; sub: string; free?: boolean }[] =
 
 const TERMS_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 
+/** Text in the pinned bar grows at most this much with large Dynamic Type, so the bar never pushes the button off screen. Same as Attend 1.0.8. */
+const BAR_TEXT_SCALE = 1.3;
+
 function perUnit(pkg: PurchasesPackage | undefined, unit: 'week' | 'year'): string {
   return pkg ? `${pkg.product.priceString}/${unit}` : '';
 }
@@ -291,7 +294,7 @@ export default function PaywallModal({ privacyUrl }: { privacyUrl: string }) {
           {loading ? (
             <ActivityIndicator style={{ marginVertical: 24 }} color={theme.accent} />
           ) : !showPlans ? (
-            <Text style={[styles.unavailable, { color: theme.textSecondary }]}>
+            <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.unavailable, { color: theme.textSecondary }]}>
               Purchases aren’t available right now. Please try again later.
             </Text>
           ) : (
@@ -330,28 +333,28 @@ export default function PaywallModal({ privacyUrl }: { privacyUrl: string }) {
                     >
                       <View style={{ flex: 1 }}>
                         <View style={styles.pkgTitleRow}>
-                          <Text style={[styles.pkgTitle, { color: theme.text }]}>{title}</Text>
+                          <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.pkgTitle, { color: theme.text }]}>{title}</Text>
                           {(lifetimeFree ? isLifetime : yearlyLeads ? isAnnual : isWeekly) && (
                             <View style={[styles.popular, { backgroundColor: theme.highlight }]}>
-                              <Text style={styles.popularText}>
+                              <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={styles.popularText}>
                                 {lifetimeFree ? 'LAUNCH OFFER' : yearlyLeads ? 'BEST VALUE' : 'MOST POPULAR'}
                               </Text>
                             </View>
                           )}
                         </View>
-                        <Text style={[styles.pkgLine, { color: isWeekly || isAnnual || (isLifetime && lifetimeFree) ? theme.accent : theme.textSecondary }]}>
+                        <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.pkgLine, { color: isWeekly || isAnnual || (isLifetime && lifetimeFree) ? theme.accent : theme.textSecondary }]}>
                           {line}
                         </Text>
                         {yearlyLeads && isAnnual && annualPerWeek && (
-                          <Text style={[styles.pkgEquiv, { color: theme.textFaint }]}>{annualPerWeek}</Text>
+                          <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.pkgEquiv, { color: theme.textFaint }]}>{annualPerWeek}</Text>
                         )}
                         {isWeekly && weeklyPerYear && (
-                          <Text style={[styles.pkgEquiv, { color: theme.textFaint }]}>{weeklyPerYear} if kept all year</Text>
+                          <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.pkgEquiv, { color: theme.textFaint }]}>{weeklyPerYear} if kept all year</Text>
                         )}
                       </View>
-                      <Text style={[styles.pkgPrice, { color: theme.text }]}>
+                      <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.pkgPrice, { color: theme.text }]}>
                         {isLifetime && lifetimeFree ? 'Free' : p.product.priceString}
-                        <Text style={{ color: theme.textSecondary, fontSize: 13 }}>
+                        <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={{ color: theme.textSecondary, fontSize: 13 }}>
                           {isAnnual ? '/yr' : isWeekly ? '/wk' : ''}
                         </Text>
                       </Text>
@@ -363,34 +366,35 @@ export default function PaywallModal({ privacyUrl }: { privacyUrl: string }) {
                 <PillButton
                   theme={theme}
                   label={buttonLabel}
+                  maxFontSizeMultiplier={BAR_TEXT_SCALE}
                   onPress={buy}
                   disabled={purchasing || !selected}
                 />
               </View>
               {/* Copy lever 3: "No payment now" on trial tiers. */}
               {selected?.packageType === 'LIFETIME' ? (
-                <Text style={[styles.noPayment, { color: theme.success }]}>
+                <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.noPayment, { color: theme.success }]}>
                   {lifetimeFree ? '✓ Free, no subscription, yours for good' : '✓ One-time purchase, no subscription'}
                 </Text>
               ) : (yearlyLeads ? !!selectedTrial : selected?.product.introPrice?.price === 0) ? (
-                <Text style={[styles.noPayment, { color: theme.success }]}>✓ No payment now</Text>
+                <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.noPayment, { color: theme.success }]}>✓ No payment now</Text>
               ) : null}
             </>
           )}
 
-          <Text style={[styles.legalText, { color: theme.textSecondary }]}>
+          <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.legalText, { color: theme.textSecondary }]}>
             Chores Pro. {disclosure}
           </Text>
           <View style={styles.legalLinks}>
-            <Text style={[styles.legalLink, { color: theme.accent }]} onPress={onRestore}>
+            <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.legalLink, { color: theme.accent }]} onPress={onRestore}>
               {restoring ? 'Restoring…' : 'Restore purchases'}
             </Text>
-            <Text style={[styles.legalDot, { color: theme.textFaint }]}>·</Text>
-            <Text style={[styles.legalLink, { color: theme.accent }]} onPress={() => Linking.openURL(TERMS_URL)}>
+            <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.legalDot, { color: theme.textFaint }]}>·</Text>
+            <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.legalLink, { color: theme.accent }]} onPress={() => Linking.openURL(TERMS_URL)}>
               Terms of Use (EULA)
             </Text>
-            <Text style={[styles.legalDot, { color: theme.textFaint }]}>·</Text>
-            <Text style={[styles.legalLink, { color: theme.accent }]} onPress={() => Linking.openURL(privacyUrl)}>
+            <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.legalDot, { color: theme.textFaint }]}>·</Text>
+            <Text maxFontSizeMultiplier={BAR_TEXT_SCALE} style={[styles.legalLink, { color: theme.accent }]} onPress={() => Linking.openURL(privacyUrl)}>
               Privacy Policy
             </Text>
           </View>

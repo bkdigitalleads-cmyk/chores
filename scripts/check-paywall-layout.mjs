@@ -80,3 +80,37 @@ test('the close button stays at the top of the scroll area', () => {
   const s = textIn(scroll);
   assert.ok(s.includes('onPress={hidePaywall}') && s.includes('✕'));
 });
+
+// Dynamic Type: the pinned bar's text is capped so the bar can never grow taller than
+// the screen and push the button off it. The scrolling part above keeps growing freely.
+const attrValue = (node, name) => {
+  const a = attrs(node)?.properties.find((p) => ts.isJsxAttribute(p) && p.name.getText(source) === name);
+  return a?.initializer ? a.initializer.getText(source) : undefined;
+};
+const textsIn = (outer) => findAll(outer, (n) => tagName(n) === 'Text');
+
+test('BAR_TEXT_SCALE is 1.3', () => {
+  const decl = findAll(source, (n) => ts.isVariableDeclaration(n) && n.name.getText(source) === 'BAR_TEXT_SCALE');
+  assert.equal(decl.length, 1);
+  assert.equal(decl[0].initializer.getText(source), '1.3');
+});
+
+test('every Text in the pinned bar has maxFontSizeMultiplier={BAR_TEXT_SCALE}', () => {
+  const texts = textsIn(bottom);
+  assert.ok(texts.length >= 16, `found ${texts.length} Text elements in the bar`);
+  for (const t of texts) {
+    const line = source.getLineAndCharacterOfPosition(t.getStart(source)).line + 1;
+    assert.equal(attrValue(t, 'maxFontSizeMultiplier'), '{BAR_TEXT_SCALE}', `Paywall.tsx line ${line}`);
+  }
+});
+
+test('the button label is capped too', () => {
+  assert.equal(attrValue(pillButtons[0], 'maxFontSizeMultiplier'), '{BAR_TEXT_SCALE}');
+  const comp = readFileSync(fileURLToPath(new URL('../src/components.tsx', import.meta.url)), 'utf8');
+  const pill = comp.slice(comp.indexOf('export function PillButton'), comp.indexOf('\n}\n', comp.indexOf('export function PillButton')));
+  assert.match(pill, /<Text maxFontSizeMultiplier=\{maxFontSizeMultiplier\}[^>]*>\{label\}<\/Text>/, 'PillButton passes the cap to its label');
+});
+
+test('text in the scroll area is not capped', () => {
+  for (const t of textsIn(scroll)) assert.equal(attrValue(t, 'maxFontSizeMultiplier'), undefined);
+});

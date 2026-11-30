@@ -24,12 +24,15 @@ export function PillButton({
   onPress,
   kind = 'primary',
   disabled = false,
+  maxFontSizeMultiplier,
 }: {
   theme: Theme;
   label: string;
   onPress: () => void;
   kind?: 'primary' | 'ghost' | 'danger';
   disabled?: boolean;
+  /** Caps Dynamic Type growth of the label; unset means the normal system behavior. */
+  maxFontSizeMultiplier?: number;
 }) {
   const bg = kind === 'primary' ? theme.accent : 'transparent';
   const fg = kind === 'primary' ? theme.onAccent : kind === 'danger' ? theme.danger : theme.accent;
@@ -48,7 +51,7 @@ export function PillButton({
         },
       ]}
     >
-      <Text style={[styles.pillLabel, { color: fg }]}>{label}</Text>
+      <Text maxFontSizeMultiplier={maxFontSizeMultiplier} style={[styles.pillLabel, { color: fg }]}>{label}</Text>
     </Pressable>
   );
 }
