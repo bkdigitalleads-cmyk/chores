@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -8,8 +8,10 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PurchasesOffering, PurchasesPackage } from 'react-native-purchases';
 import { useTheme, fonts } from '../theme';
 import { PillButton } from '../components';
@@ -39,6 +41,23 @@ function perUnit(pkg: PurchasesPackage | undefined, unit: 'week' | 'year'): stri
 
 export default function PaywallModal({ privacyUrl }: { privacyUrl: string }) {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  // The plans, the button and Apple's lines sit in a pinned bottom bar, so they never scroll away.
+  // Only the headline and feature list scroll. Below 900 pt of screen height (6.1 and 6.3 inch)
+  // everything tightens; below 740 pt (iPhone SE) the feature list drops its second lines.
+  // Checked in the web renderer at 375x667, 390x844, 402x874 and 440x956.
+  const { height } = useWindowDimensions();
+  const compact = height < 900;
+  const tiny = height < 740;
+  const scrollRef = useRef<ScrollView>(null);
+  const scrollBox = useRef({ view: 0, content: 0, flashed: false });
+  // If the feature list does not fit, flash the scroll bar once so it is clear there is more.
+  const hintScroll = () => {
+    const b = scrollBox.current;
+    if (b.flashed || !b.view || !b.content || b.content <= b.view + 1) return;
+    b.flashed = true;
+    setTimeout(() => scrollRef.current?.flashScrollIndicators(), 400);
+  };
   const { paywallVisible, hidePaywall, setIsPro } = useApp();
   const [offering, setOffering] = useState<PurchasesOffering | null>(null);
   const [selected, setSelected] = useState<PurchasesPackage | null>(null);
@@ -50,6 +69,7 @@ export default function PaywallModal({ privacyUrl }: { privacyUrl: string }) {
 
   useEffect(() => {
     if (!paywallVisible) return;
+    scrollBox.current.flashed = false;
     setLoading(true);
     (async () => {
       const off = await getOffering();
@@ -198,6 +218,8 @@ export default function PaywallModal({ privacyUrl }: { privacyUrl: string }) {
           ? 'Start free trial'
           : 'Continue';
 
+  const showPlans = !loading && packages.length > 0 && isBillingAvailable();
+
   return (
     <Modal
       visible={paywallVisible}
@@ -206,109 +228,145 @@ export default function PaywallModal({ privacyUrl }: { privacyUrl: string }) {
       onRequestClose={hidePaywall}
     >
       <View style={[styles.container, { backgroundColor: theme.bg }]}>
-        <ScrollView contentContainerStyle={styles.scroll}>
+        <ScrollView
+          testID="paywall-scroll"
+          ref={scrollRef}
+          style={styles.scrollArea}
+          contentContainerStyle={[styles.scroll, compact && styles.scrollCompact]}
+          onLayout={(e) => {
+            scrollBox.current.view = e.nativeEvent.layout.height;
+            hintScroll();
+          }}
+          onContentSizeChange={(_, h) => {
+            scrollBox.current.content = h;
+            hintScroll();
+          }}
+        >
           <Pressable onPress={hidePaywall} hitSlop={12} style={styles.close}>
             <Text style={[styles.closeText, { color: theme.textFaint }]}>✕</Text>
           </Pressable>
 
-          <Text style={[styles.title, { color: theme.text }]}>
+          <Text style={[styles.title, compact && styles.titleCompact, tiny && styles.titleTiny, { color: theme.text }]}>
             A clean home without{'\n'}the mental load.
           </Text>
-          <Text style={[styles.subtitle, { color: theme.textSecondary }]}>{subtitle}</Text>
+          <Text style={[styles.subtitle, compact && styles.subtitleCompact, tiny && styles.subtitleTiny, { color: theme.textSecondary }]}>{subtitle}</Text>
 
-          <View style={styles.features}>
+          <View style={[styles.features, compact && styles.featuresCompact, tiny && styles.featuresTiny]}>
             {FEATURES.map((f) => (
               <View key={f.title} style={styles.feature}>
-                <Text style={styles.featureIcon}>{f.icon}</Text>
+                <Text style={[styles.featureIcon, compact && styles.featureIconCompact]}>{f.icon}</Text>
                 <View style={{ flex: 1 }}>
                   <View style={styles.featureTitleRow}>
-                    <Text style={[styles.featureTitle, { color: theme.text }]}>{f.title}</Text>
+                    <Text style={[styles.featureTitle, compact && styles.featureTitleCompact, { color: theme.text }]}>{f.title}</Text>
                     {f.free && (
                       <View style={[styles.freeTag, { backgroundColor: theme.accentSoft }]}>
                         <Text style={[styles.freeTagText, { color: theme.accent }]}>FREE</Text>
                       </View>
                     )}
                   </View>
-                  <Text style={[styles.featureSub, { color: theme.textSecondary }]}>{f.sub}</Text>
+                  {!tiny && (
+                    <Text style={[styles.featureSub, compact && styles.featureSubCompact, { color: theme.textSecondary }]}>{f.sub}</Text>
+                  )}
                 </View>
               </View>
             ))}
           </View>
+        </ScrollView>
 
+        {/*
+          Pinned bottom bar, outside the ScrollView on purpose: the plans, the
+          button and the App Review guideline 3.1.2(c) lines (title, length,
+          price, functional Terms of Use (EULA) and Privacy Policy links) are
+          always on screen without scrolling. The legal lines render even with
+          no products.
+        */}
+        <View
+          testID="paywall-bottom"
+          style={[
+            styles.bottom,
+            compact && styles.bottomCompact,
+            { borderTopColor: theme.border, backgroundColor: theme.bg, paddingBottom: Math.max(insets.bottom - 8, 12) },
+          ]}
+        >
           {loading ? (
             <ActivityIndicator style={{ marginVertical: 24 }} color={theme.accent} />
-          ) : packages.length === 0 || !isBillingAvailable() ? (
+          ) : !showPlans ? (
             <Text style={[styles.unavailable, { color: theme.textSecondary }]}>
               Purchases aren’t available right now. Please try again later.
             </Text>
           ) : (
-            <View style={styles.packages}>
-              {packages.map((p) => {
-                const active = selected?.identifier === p.identifier;
-                const isAnnual = p.packageType === 'ANNUAL';
-                const isLifetime = p.packageType === 'LIFETIME';
-                const isWeekly = p.packageType === 'WEEKLY';
-                const title = isWeekly ? 'Weekly' : isAnnual ? 'Yearly' : isLifetime ? 'Lifetime' : p.product.title;
-                // 3.1.2(c) on the row itself: trial length, then the price after it.
-                const line = isWeekly
-                  ? weeklyTrial
-                    ? `${weeklyTrial}, then ${p.product.priceString}/week`
-                    : `${p.product.priceString}/week`
-                  : isAnnual
-                    ? `${annualTrial ? `${annualTrial}, then ` : ''}${p.product.priceString}/year${!yearlyLeads && annualPerMonth ? ` · ${annualPerMonth}` : ''}`
-                    : isLifetime
-                      ? lifetimeFree
-                        ? 'Free right now, keep forever'
-                        : 'Pay once, keep forever'
-                      : '';
-                return (
-                  <Pressable
-                    key={p.identifier}
-                    onPress={() => setSelected(p)}
-                    style={[
-                      styles.pkg,
-                      {
-                        borderColor: active ? theme.accent : theme.border,
-                        backgroundColor: active ? theme.accentSoft : theme.card,
-                      },
-                    ]}
-                  >
-                    <View style={{ flex: 1 }}>
-                      <View style={styles.pkgTitleRow}>
-                        <Text style={[styles.pkgTitle, { color: theme.text }]}>{title}</Text>
-                        {(lifetimeFree ? isLifetime : yearlyLeads ? isAnnual : isWeekly) && (
-                          <View style={[styles.popular, { backgroundColor: theme.highlight }]}>
-                            <Text style={styles.popularText}>
-                              {lifetimeFree ? 'LAUNCH OFFER' : yearlyLeads ? 'BEST VALUE' : 'MOST POPULAR'}
-                            </Text>
-                          </View>
+            <>
+              <View style={[styles.packages, compact && styles.packagesCompact]}>
+                {packages.map((p) => {
+                  const active = selected?.identifier === p.identifier;
+                  const isAnnual = p.packageType === 'ANNUAL';
+                  const isLifetime = p.packageType === 'LIFETIME';
+                  const isWeekly = p.packageType === 'WEEKLY';
+                  const title = isWeekly ? 'Weekly' : isAnnual ? 'Yearly' : isLifetime ? 'Lifetime' : p.product.title;
+                  // 3.1.2(c) on the row itself: trial length, then the price after it.
+                  const line = isWeekly
+                    ? weeklyTrial
+                      ? `${weeklyTrial}, then ${p.product.priceString}/week`
+                      : `${p.product.priceString}/week`
+                    : isAnnual
+                      ? `${annualTrial ? `${annualTrial}, then ` : ''}${p.product.priceString}/year${!yearlyLeads && annualPerMonth ? ` · ${annualPerMonth}` : ''}`
+                      : isLifetime
+                        ? lifetimeFree
+                          ? 'Free right now, keep forever'
+                          : 'Pay once, keep forever'
+                        : '';
+                  return (
+                    <Pressable
+                      key={p.identifier}
+                      onPress={() => setSelected(p)}
+                      style={[
+                        styles.pkg,
+                        compact && styles.pkgCompact,
+                        {
+                          borderColor: active ? theme.accent : theme.border,
+                          backgroundColor: active ? theme.accentSoft : theme.card,
+                        },
+                      ]}
+                    >
+                      <View style={{ flex: 1 }}>
+                        <View style={styles.pkgTitleRow}>
+                          <Text style={[styles.pkgTitle, { color: theme.text }]}>{title}</Text>
+                          {(lifetimeFree ? isLifetime : yearlyLeads ? isAnnual : isWeekly) && (
+                            <View style={[styles.popular, { backgroundColor: theme.highlight }]}>
+                              <Text style={styles.popularText}>
+                                {lifetimeFree ? 'LAUNCH OFFER' : yearlyLeads ? 'BEST VALUE' : 'MOST POPULAR'}
+                              </Text>
+                            </View>
+                          )}
+                        </View>
+                        <Text style={[styles.pkgLine, { color: isWeekly || isAnnual || (isLifetime && lifetimeFree) ? theme.accent : theme.textSecondary }]}>
+                          {line}
+                        </Text>
+                        {yearlyLeads && isAnnual && annualPerWeek && (
+                          <Text style={[styles.pkgEquiv, { color: theme.textFaint }]}>{annualPerWeek}</Text>
+                        )}
+                        {isWeekly && weeklyPerYear && (
+                          <Text style={[styles.pkgEquiv, { color: theme.textFaint }]}>{weeklyPerYear} if kept all year</Text>
                         )}
                       </View>
-                      <Text style={[styles.pkgLine, { color: isWeekly || isAnnual || (isLifetime && lifetimeFree) ? theme.accent : theme.textSecondary }]}>
-                        {line}
+                      <Text style={[styles.pkgPrice, { color: theme.text }]}>
+                        {isLifetime && lifetimeFree ? 'Free' : p.product.priceString}
+                        <Text style={{ color: theme.textSecondary, fontSize: 13 }}>
+                          {isAnnual ? '/yr' : isWeekly ? '/wk' : ''}
+                        </Text>
                       </Text>
-                      {yearlyLeads && isAnnual && annualPerWeek && (
-                        <Text style={[styles.pkgEquiv, { color: theme.textFaint }]}>{annualPerWeek}</Text>
-                      )}
-                      {isWeekly && weeklyPerYear && (
-                        <Text style={[styles.pkgEquiv, { color: theme.textFaint }]}>{weeklyPerYear} if kept all year</Text>
-                      )}
-                    </View>
-                    <Text style={[styles.pkgPrice, { color: theme.text }]}>
-                      {isLifetime && lifetimeFree ? 'Free' : p.product.priceString}
-                      <Text style={{ color: theme.textSecondary, fontSize: 13 }}>
-                        {isAnnual ? '/yr' : isWeekly ? '/wk' : ''}
-                      </Text>
-                    </Text>
-                  </Pressable>
-                );
-              })}
-              <PillButton
-                theme={theme}
-                label={buttonLabel}
-                onPress={buy}
-                disabled={purchasing || !selected}
-              />
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <View testID="paywall-buy">
+                <PillButton
+                  theme={theme}
+                  label={buttonLabel}
+                  onPress={buy}
+                  disabled={purchasing || !selected}
+                />
+              </View>
               {/* Copy lever 3: "No payment now" on trial tiers. */}
               {selected?.packageType === 'LIFETIME' ? (
                 <Text style={[styles.noPayment, { color: theme.success }]}>
@@ -317,17 +375,9 @@ export default function PaywallModal({ privacyUrl }: { privacyUrl: string }) {
               ) : (yearlyLeads ? !!selectedTrial : selected?.product.introPrice?.price === 0) ? (
                 <Text style={[styles.noPayment, { color: theme.success }]}>✓ No payment now</Text>
               ) : null}
-            </View>
+            </>
           )}
-        </ScrollView>
 
-        {/*
-          App Review guideline 3.1.2(c): title, length, price and functional
-          Terms of Use (EULA) + Privacy Policy links live in the app itself.
-          Outside the ScrollView and outside the "offering loaded" branch on
-          purpose: visible without scrolling, rendered even with no products.
-        */}
-        <View style={[styles.legal, { borderTopColor: theme.border, backgroundColor: theme.bg }]}>
           <Text style={[styles.legalText, { color: theme.textSecondary }]}>
             Chores Pro. {disclosure}
           </Text>
@@ -352,31 +402,47 @@ export default function PaywallModal({ privacyUrl }: { privacyUrl: string }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  scroll: { padding: 24, paddingTop: 20, paddingBottom: 40 },
-  close: { alignSelf: 'flex-end', padding: 4 },
+  // Takes whatever height the pinned bottom bar leaves; the feature list scrolls inside it if it must.
+  scrollArea: { flex: 1 },
+  scroll: { paddingHorizontal: 24, paddingTop: 16, paddingBottom: 16 },
+  scrollCompact: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 6 },
+  // Top right corner, beside the headline instead of on a row of its own.
+  close: { position: 'absolute', top: 8, right: 14, padding: 4, zIndex: 2 },
   closeText: { fontSize: 22 },
-  title: { fontSize: 28, fontWeight: fonts.weight.bold, letterSpacing: -0.5, marginTop: 8 },
-  subtitle: { fontSize: 16, lineHeight: 23, marginTop: 8, marginBottom: 22 },
-  features: { gap: 14, marginBottom: 24 },
+  title: { fontSize: 28, fontWeight: fonts.weight.bold, letterSpacing: -0.5, marginTop: 6, paddingRight: 32 },
+  titleCompact: { fontSize: 25, lineHeight: 30, marginTop: 2 },
+  titleTiny: { fontSize: 23, lineHeight: 28 },
+  subtitle: { fontSize: 16, lineHeight: 22, marginTop: 8, marginBottom: 14 },
+  subtitleCompact: { fontSize: 15, lineHeight: 20, marginTop: 5, marginBottom: 12 },
+  subtitleTiny: { marginBottom: 10 },
+  features: { gap: 10 },
+  featuresCompact: { gap: 7 },
+  featuresTiny: { gap: 6 },
   feature: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   featureIcon: { fontSize: 22 },
+  featureIconCompact: { fontSize: 19 },
   featureTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   featureTitle: { fontSize: 16, fontWeight: fonts.weight.semibold },
-  featureSub: { fontSize: 14, lineHeight: 20, marginTop: 2 },
+  featureTitleCompact: { fontSize: 15 },
+  featureSub: { fontSize: 14, lineHeight: 19, marginTop: 1 },
+  featureSubCompact: { fontSize: 13, lineHeight: 17 },
   freeTag: { borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   freeTagText: { fontSize: 10, fontWeight: fonts.weight.bold, letterSpacing: 0.5 },
-  packages: { gap: 12 },
-  pkg: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderRadius: 14, padding: 16 },
+  packages: { gap: 8 },
+  packagesCompact: { gap: 6 },
+  pkg: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 11 },
+  pkgCompact: { paddingHorizontal: 14, paddingVertical: 7 },
   pkgTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   pkgTitle: { fontSize: 16, fontWeight: fonts.weight.semibold },
   popular: { borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   popularText: { fontSize: 9, fontWeight: fonts.weight.bold, color: '#16231B', letterSpacing: 0.5 },
-  pkgLine: { fontSize: 12, fontWeight: fonts.weight.semibold, marginTop: 3 },
-  pkgEquiv: { fontSize: 11, marginTop: 2 },
+  pkgLine: { fontSize: 12, fontWeight: fonts.weight.semibold, marginTop: 2 },
+  pkgEquiv: { fontSize: 11, marginTop: 1 },
   pkgPrice: { fontSize: 17, fontWeight: fonts.weight.bold, marginLeft: 10 },
   unavailable: { textAlign: 'center', marginVertical: 24, fontSize: 15 },
   noPayment: { fontSize: 13, textAlign: 'center', fontWeight: fonts.weight.semibold },
-  legal: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 26, gap: 6 },
+  bottom: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 20, paddingTop: 12, gap: 8 },
+  bottomCompact: { paddingHorizontal: 16, paddingTop: 8, gap: 5 },
   legalText: { fontSize: 11, lineHeight: 15, textAlign: 'center' },
   legalLinks: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 6 },
   legalLink: { fontSize: 12, fontWeight: fonts.weight.semibold, textDecorationLine: 'underline' },
