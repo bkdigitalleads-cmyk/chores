@@ -66,7 +66,7 @@ PRINTABLE CHORE CHART
 PRIVATE BY DESIGN
 • Everything stays on your iPhone. No account, no cloud, no tracking
 
-Free covers up to 3 rooms or areas. Pro unlocks the whole house, pets, yard and car, your whole household, taking turns, and the printable chart. Pro is a Weekly subscription ($4.99/week after 3 days free), a Yearly subscription ($29.99/year after 7 days free), or a one-time Lifetime purchase ($59.99). Subscriptions renew automatically until cancelled in your Apple ID settings.
+Free covers up to 2 rooms or areas. Pro unlocks the whole house, pets, yard and car, your whole household, taking turns, and the printable chart. Pro is a Weekly subscription ($4.99/week after 3 days free), a Yearly subscription ($29.99/year after 7 days free), or a one-time Lifetime purchase ($59.99). Subscriptions renew automatically until cancelled in your Apple ID settings.
 
 Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy Policy: https://bkdigitalleads-cmyk.github.io/chores/privacy.html
@@ -94,7 +94,7 @@ The app reads `promo.json` from the Chores site on launch. Put a window in it an
 - `chores_pro_lifetime` - non-consumable, **$59.99** - $rc_lifetime
 
 ## App Review notes
-Chores is an offline cleaning schedule and chore chart. No account or login. Free includes 3 rooms; Pro (weekly or yearly auto-renewing subscription, or lifetime purchase) unlocks unlimited rooms, household members, rotating chores and the printable chart. The paywall shows on first launch and can be closed with the X at the top right. Terms of Use (EULA) and Privacy Policy links are at the bottom of the paywall, always visible, and in Settings under Purchases & support. Restore purchases is on the paywall and in Settings.
+Chores is an offline cleaning schedule and chore chart. No account or login. Free includes 2 rooms; Pro (weekly or yearly auto-renewing subscription, or lifetime purchase) unlocks unlimited rooms, household members, rotating chores and the printable chart. The paywall shows on first launch and can be closed with the X at the top right. Terms of Use (EULA) and Privacy Policy links are at the bottom of the paywall, always visible, and in Settings under Purchases & support. Restore purchases is on the paywall and in Settings.
 
 ## Screenshot plan (1284x2778, iPhone 6.5")
 1. Today list with a few chores ticked: "Only what's due today"

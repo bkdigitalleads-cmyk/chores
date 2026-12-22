@@ -26,7 +26,7 @@ export const SETTINGS_KEY = 'chores.settings.v1';
 export const ONBOARDED_KEY = 'chores.onboarded.v1';
 
 /** Free tier: this many rooms, just you. Pro: every room, the whole household, the printable chart. */
-export const FREE_ROOM_LIMIT = 3;
+export const FREE_ROOM_LIMIT = 2;
 
 interface AppState {
   settings: Settings;
