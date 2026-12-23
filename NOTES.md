@@ -2,6 +2,12 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-12-22: Website only, no build (branch claude/web-two-areas; only root html files and NOTES.md change, nothing on a path in .eas/workflows/deploy.yml; app.json stays 1.0.5 build 9). 1.0.5 went live on Dec 22 at 11:04am ET, so the site now says what the app does: the free plan covers 2 rooms or areas.
+  - index.html (the "What is free?" answer, visible and in its FAQPage data), house-cleaning-schedule.html (the "How many rooms can I use for free?" answer in both places, and the limits list), pet-care-chores.html (the two dogs answer in both places) and support.html: 3 is now 2.
+  - house-cleaning-schedule.html: the heading "The starter schedule for three rooms" is now "The starter schedule, room by room". The table still shows Kitchen, Bathroom and Bedroom; the old heading read as if all three were free.
+  - Checked: a script compared every FAQPage question and answer with the visible text on all six pages that have them (index 12 of 12, the four use pages 3 of 3 each); no "3 rooms", "3 areas" or "three rooms" left on any page; no em dashes.
+  - Measure, from Dec 22: payers from the next 60 downloads. 2 or more means the change worked.
+
 - 2026-12-21: 1.0.5 build 9 (branch claude/free-plan-two-areas, pull request, NOT merged; merging starts a build). One change: the free plan covers 2 areas instead of 3.
   - src/state.tsx: FREE_ROOM_LIMIT 3 to 2. Setup and the Areas screen read the constant, so the upgrade screen now opens at the third area and both hint lines say 2.
   - People already on the free plan keep every area they have. The check only runs when adding an area.
