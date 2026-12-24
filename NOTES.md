@@ -2,6 +2,37 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-12-24: 1.0.6 build 10, iPad (branch claude/ipad from main 6e8ab3a; pull request, NOT merged; merging starts the EAS build). Why: about one download in six is on an iPad (10 of 64 in the four weeks to Dec 21) and the app was iPhone only, so those people ran it in the small phone-sized window. On Dec 21 Brian told a reviewer who asked for iPad that he would look into it. Same approach as Attendance Tracker 1.0.12.
+  - What a person on an iPad gets: the app at the iPad's full size, in portrait and landscape and in Split View. Every screen is one centered column, 640 points at most, so a chore's name is never a foot away from its date. The tab bar still runs edge to edge with its four tabs in the column. Sheets (a chore, an area, adding an area, a person, the upgrade screen) keep their header line edge to edge and hold everything else to the column.
+  - What a person on an iPhone gets: nothing different. See the pixel check below.
+  - app.json: `ios.supportsTablet` true, version 1.0.6, ios.buildNumber 10. `orientation` stays portrait, which is what an iPhone gets; an iPad that can share the screen turns freely (the built config lists all four ways up for iPad and UIRequiresFullScreen false). Apple does not let a later version drop iPad.
+  - New src/layout.ts: `CONTENT_MAX_WIDTH` 640, the `column` style and `columnWidth`. src/components.tsx: `Column`, `SCREEN_ORIENTATIONS` and `DEVICE_NAME`.
+  - App.tsx: the four tabs and the first-launch screens sit in a Column; the tab bar's row is in a Column.
+  - src/screens/Rooms.tsx, TaskEditor.tsx, Chart.tsx: each sheet's header is now a bar (the line) with its row in a Column, the scrolling part takes the column style, and the pinned button under "Add an area" is a bar with its row in a Column. The paddings are the same numbers as before, moved from the bar to the row.
+  - src/screens/Paywall.tsx: the scrolling part takes the column style; the pinned bar's plans, button and legal lines are in a Column that carries the side padding and the gaps the bar had. scripts/check-paywall-layout.mjs still passes unchanged.
+  - Every sheet has `supportedOrientations={SCREEN_ORIENTATIONS}`: portrait on an iPhone as before, every way up on an iPad.
+  - Wording: "this iPhone" in Settings (two lines) and in the launch offer alert follows the device. The printed chart's footer says "for iPhone and iPad".
+  - package.json: `npm test` also runs scripts/check-layout.mjs. No package was added or changed; package-lock.json is untouched.
+  - Checked without a device, by running the real screens in a browser (store/renders/1.0.6-ipad has the sheets, a README and the harness files):
+    - Fourteen screens at seven sizes: iPhone 440 x 956, 393 x 852 and 375 x 667; iPad 834 x 1210 and 1210 x 834; a 13 inch iPad upright; a narrow iPad window 507 x 1210.
+    - iPhone: all 42 screenshots at the three phone sizes are identical, pixel for pixel, between main (1.0.5) and this branch. A first pass had 3 that differed by a hair on one Settings line, because the line had been split into three pieces of text; it is one string again and the test holds it that way.
+    - iPad sizes lay out without overlap or clipping in these renders. All 14 iPad portrait screens differ from the old code at that width, as intended.
+  - Tests: npm test 33 pass (25 before). New scripts/check-layout.mjs, eight checks: the column on every iPhone and iPad width; app.json; the tabs, first launch and tab bar; Column itself; every sheet's header, body and pinned button; the upgrade screen; every sheet can turn on an iPad; the wording. Eight breaks were tried and each made a check fail, then put back.
+  - Also checked: npx tsc --noEmit clean; npx expo export --platform ios bundles; npx expo config --type introspect shows the iPad orientations, UIRequiresFullScreen false and entitlements {}. Purchases, product ids, the database, the rating triggers, the name, subtitle and keywords are untouched. No em dashes in the new lines.
+  - Only a real iPad can show (TestFlight, build 10):
+    1. Today, Areas, Chart and Settings: one centered column, in portrait and landscape. The + button sits at the column's right edge.
+    2. Tap + for a new chore: the sheet opens, the keyboard does not cover the name field, Save works.
+    3. Areas, tap an area, then "+ Add an area": both sheets open and close, and the "Add ..." button stays in view.
+    4. Chart: add a person, then "Print this week's chore chart". The share sheet should open as a small panel near the bottom, and saving the PDF to Files should work.
+    5. On a free install: add a third area. The upgrade screen opens with all three plans and the button in view. Close it with the X.
+    6. Turn the iPad with a sheet open. Put the app side by side with another app.
+  - Before submitting (App Store Connect): 13 inch iPad screenshots for each listing with iPhone screenshots; the description's "your iPhone" line; What's New for 1.0.6 is drafted in store/metadata.md. After it is live: the website says "for iPhone" in page titles and in the Android answer.
+  - Noticed, not changed:
+    - CLAUDE.md is from October: it says nine apps, 1.0.2 as the live version and a freeze that ended Oct 19. One line marks the version as out of date; the rest is as it was.
+    - The app reads promo.json from the Chores site at launch (src/promo.ts). That is a network call, by design since 1.0.1.
+    - On an iPad in landscape, Today shows about six rows before scrolling; a second column (areas beside today's list) would use the space better. A bigger change, for later if iPad use grows.
+    - Mac: not checked whether the app is offered on Apple silicon Macs. The reviewer also asked for Mac.
+
 - 2026-12-22: Website only, no build (branch claude/web-two-areas; only root html files and NOTES.md change, nothing on a path in .eas/workflows/deploy.yml; app.json stays 1.0.5 build 9). 1.0.5 went live on Dec 22 at 11:04am ET, so the site now says what the app does: the free plan covers 2 rooms or areas.
   - index.html (the "What is free?" answer, visible and in its FAQPage data), house-cleaning-schedule.html (the "How many rooms can I use for free?" answer in both places, and the limits list), pet-care-chores.html (the two dogs answer in both places) and support.html: 3 is now 2.
   - house-cleaning-schedule.html: the heading "The starter schedule for three rooms" is now "The starter schedule, room by room". The table still shows Kitchen, Bathroom and Bedroom; the old heading read as if all three were free.

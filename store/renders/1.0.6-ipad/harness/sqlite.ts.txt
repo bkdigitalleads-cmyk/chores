@@ -1,0 +1,37 @@
+// expo-sqlite's async API over sql.js (SQLite compiled to wasm), so the real src/db.ts runs in the web render.
+const w: any = globalThis as any;
+function loadSqlJs(): Promise<any> {
+  return new Promise((resolve, reject) => {
+    if (w.initSqlJs) return resolve(w.initSqlJs);
+    const s = document.createElement('script');
+    s.src = '/sql-wasm.js';
+    s.onload = () => resolve(w.initSqlJs);
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+const flat = (params: any[]) => (params.length === 1 && Array.isArray(params[0]) ? params[0] : params);
+export async function openDatabaseAsync(_name: string) {
+  const init = await loadSqlJs();
+  const SQL = await init({ locateFile: () => '/sql-wasm.wasm' });
+  const db = new SQL.Database();
+  const rows = (sql: string, params: any[]) => {
+    const stmt = db.prepare(sql);
+    stmt.bind(flat(params));
+    const out: any[] = [];
+    while (stmt.step()) out.push(stmt.getAsObject());
+    stmt.free();
+    return out;
+  };
+  return {
+    execAsync: async (sql: string) => { db.exec(sql.replace(/PRAGMA journal_mode\s*=\s*WAL;/i, '')); },
+    runAsync: async (sql: string, ...params: any[]) => {
+      db.run(sql, flat(params));
+      return { lastInsertRowId: db.exec('select last_insert_rowid()')[0].values[0][0], changes: db.getRowsModified() };
+    },
+    getAllAsync: async (sql: string, ...params: any[]) => rows(sql, params),
+    getFirstAsync: async (sql: string, ...params: any[]) => rows(sql, params)[0] ?? null,
+    withTransactionAsync: async (fn: () => Promise<void>) => { await fn(); },
+  };
+}
+export type SQLiteDatabase = any;
