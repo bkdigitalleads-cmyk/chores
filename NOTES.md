@@ -2,6 +2,8 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-12-25: automatic checks on pull requests, no build (branch claude/ci-checks; only .github/workflows/checks.yml and NOTES.md, neither on a path in .eas/workflows/deploy.yml). GitHub now runs `npx tsc --noEmit` and `npm test` on every pull request and shows a tick or a cross on it. Why: until now the checks ran only when the person or session making the change ran them. It builds nothing, uploads nothing and uses no secrets; it is free on a public repo. Chores has no npm test for its layout until pull request 7 is merged; the two older checks run now. Checked: the workflow ran on its own pull request and passed.
+
 - 2026-12-22: Website only, no build (branch claude/web-two-areas; only root html files and NOTES.md change, nothing on a path in .eas/workflows/deploy.yml; app.json stays 1.0.5 build 9). 1.0.5 went live on Dec 22 at 11:04am ET, so the site now says what the app does: the free plan covers 2 rooms or areas.
   - index.html (the "What is free?" answer, visible and in its FAQPage data), house-cleaning-schedule.html (the "How many rooms can I use for free?" answer in both places, and the limits list), pet-care-chores.html (the two dogs answer in both places) and support.html: 3 is now 2.
   - house-cleaning-schedule.html: the heading "The starter schedule for three rooms" is now "The starter schedule, room by room". The table still shows Kitchen, Bathroom and Bedroom; the old heading read as if all three were free.
