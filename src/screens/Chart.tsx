@@ -13,7 +13,7 @@ import {
   View,
 } from 'react-native';
 import { useTheme, fonts, MEMBER_COLORS } from '../theme';
-import { Card, MemberDot, PillButton, ProBadge, SectionTitle } from '../components';
+import { Card, Column, MemberDot, PillButton, ProBadge, SCREEN_ORIENTATIONS, SectionTitle } from '../components';
 import { useApp } from '../state';
 import {
   Completion,
@@ -350,18 +350,20 @@ function MemberSheet({
   };
 
   return (
-    <Modal visible={target != null} animationType="slide" presentationStyle="formSheet" onRequestClose={onClose}>
+    <Modal visible={target != null} animationType="slide" presentationStyle="formSheet" supportedOrientations={SCREEN_ORIENTATIONS} onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: theme.bg }}>
-        <View style={[styles.header, { borderBottomColor: theme.border }]}>
-          <Pressable onPress={onClose} hitSlop={10}>
-            <Text style={[styles.headerBtn, { color: theme.textSecondary }]}>Cancel</Text>
-          </Pressable>
-          <Text style={[styles.headerTitle, { color: theme.text }]}>{isNew ? 'Add a person' : 'Edit person'}</Text>
-          <Pressable onPress={save} hitSlop={10}>
-            <Text style={[styles.headerBtn, { color: theme.accent, fontWeight: fonts.weight.bold }]}>Save</Text>
-          </Pressable>
+        <View style={[styles.headerBar, { borderBottomColor: theme.border }]}>
+          <Column style={styles.header}>
+            <Pressable onPress={onClose} hitSlop={10}>
+              <Text style={[styles.headerBtn, { color: theme.textSecondary }]}>Cancel</Text>
+            </Pressable>
+            <Text style={[styles.headerTitle, { color: theme.text }]}>{isNew ? 'Add a person' : 'Edit person'}</Text>
+            <Pressable onPress={save} hitSlop={10}>
+              <Text style={[styles.headerBtn, { color: theme.accent, fontWeight: fonts.weight.bold }]}>Save</Text>
+            </Pressable>
+          </Column>
         </View>
-        <View style={{ padding: 20 }}>
+        <Column style={{ padding: 20 }}>
           <View style={{ alignItems: 'center', marginBottom: 16 }}>
             <MemberDot name={name || '?'} color={color} size={64} />
           </View>
@@ -392,7 +394,7 @@ function MemberSheet({
             <PillButton theme={theme} label="Save" onPress={save} disabled={!name.trim()} />
             {!isNew ? <PillButton theme={theme} label="Remove person" kind="danger" onPress={remove} /> : null}
           </View>
-        </View>
+        </Column>
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -437,13 +439,14 @@ const styles = StyleSheet.create({
   claimHint: { fontSize: 12, lineHeight: 17, textAlign: 'center', marginTop: 8, paddingHorizontal: 8 },
   emptyWeek: { textAlign: 'center', marginTop: 18, fontSize: 14 },
   printHint: { fontSize: 12, textAlign: 'center', marginTop: 8, lineHeight: 17 },
+  // The line under a sheet's header runs edge to edge; the row above it sits in the column.
+  headerBar: { borderBottomWidth: StyleSheet.hairlineWidth },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 18,
     paddingVertical: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   headerTitle: { fontSize: 17, fontWeight: fonts.weight.semibold },
   headerBtn: { fontSize: 16 },

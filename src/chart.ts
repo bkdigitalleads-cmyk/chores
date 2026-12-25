@@ -105,7 +105,7 @@ export function buildChartHtml(
   <h1>${esc(householdName || 'Our')} Chore Chart</h1>
   <div class="sub">Week of ${prettyDate(weekStart, true)} to ${prettyDate(weekEnd, true)} · Check a box when it’s done</div>
   ${sections.join('') || '<p>No chores due this week.</p>'}
-  <div class="footer">Made with Chores: Cleaning Schedule for iPhone</div>
+  <div class="footer">Made with Chores: Cleaning Schedule for iPhone and iPad</div>
 </body></html>`;
 }
 

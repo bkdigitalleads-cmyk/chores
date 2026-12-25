@@ -4,6 +4,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTheme, fonts } from './src/theme';
+import { Column, DEVICE_NAME } from './src/components';
 import { AppProvider, ONBOARDED_KEY, useApp } from './src/state';
 import TodayScreen from './src/screens/Today';
 import RoomsScreen from './src/screens/Rooms';
@@ -89,7 +90,7 @@ function Shell() {
     clearPromoJustGranted();
     Alert.alert(
       `${promoGrant.label}: Chores Pro is free`,
-      'Every room, the whole household, taking turns and the printable chart are unlocked on this iPhone, and they stay unlocked.'
+      `Every room, the whole household, taking turns and the printable chart are unlocked on this ${DEVICE_NAME}, and they stay unlocked.`
     );
   }, [promoJustGranted, promoGrant, clearPromoJustGranted]);
 
@@ -106,13 +107,15 @@ function Shell() {
   if (!onboarded) {
     return (
       <View style={{ flex: 1, backgroundColor: theme.bg, paddingTop: insets.top }}>
-        {paywallShown ? (
-          setupDone ? (
-            <Onboarding onDone={finishOnboarding} />
-          ) : (
-            <Setup onDone={() => setSetupDone(true)} />
-          )
-        ) : null}
+        <Column fill>
+          {paywallShown ? (
+            setupDone ? (
+              <Onboarding onDone={finishOnboarding} />
+            ) : (
+              <Setup onDone={() => setSetupDone(true)} />
+            )
+          ) : null}
+        </Column>
         <PaywallModal privacyUrl={PRIVACY_URL} />
       </View>
     );
@@ -120,7 +123,7 @@ function Shell() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg, paddingTop: insets.top }}>
-      <View style={{ flex: 1 }}>
+      <Column fill>
         {tab === 'today' && (
           <TodayScreen
             onEdit={setEditor}
@@ -133,28 +136,30 @@ function Shell() {
         {tab === 'rooms' && <RoomsScreen addSignal={addAreaSignal} onAddHandled={() => setAddAreaSignal(0)} />}
         {tab === 'chart' && <ChartScreen />}
         {tab === 'settings' && <SettingsScreen />}
-      </View>
+      </Column>
       <View
         style={[
           styles.tabBar,
           { backgroundColor: theme.card, borderTopColor: theme.border, paddingBottom: Math.max(insets.bottom, 10) },
         ]}
       >
-        {TABS.map((t) => {
-          const active = tab === t.key;
-          return (
-            <Pressable
-              key={t.key}
-              onPress={() => setTab(t.key)}
-              style={styles.tabItem}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-            >
-              <Text style={[styles.tabIcon, { opacity: active ? 1 : 0.45 }]}>{t.icon}</Text>
-              <Text style={[styles.tabLabel, { color: active ? theme.accent : theme.textFaint }]}>{t.label}</Text>
-            </Pressable>
-          );
-        })}
+        <Column style={styles.tabRow}>
+          {TABS.map((t) => {
+            const active = tab === t.key;
+            return (
+              <Pressable
+                key={t.key}
+                onPress={() => setTab(t.key)}
+                style={styles.tabItem}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+              >
+                <Text style={[styles.tabIcon, { opacity: active ? 1 : 0.45 }]}>{t.icon}</Text>
+                <Text style={[styles.tabLabel, { color: active ? theme.accent : theme.textFaint }]}>{t.label}</Text>
+              </Pressable>
+            );
+          })}
+        </Column>
       </View>
       <TaskEditor target={editor} onClose={() => setEditor(null)} />
       <PaywallModal privacyUrl={PRIVACY_URL} />
@@ -174,7 +179,9 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  tabBar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 8 },
+  // The bar runs edge to edge; its four tabs sit in the column.
+  tabBar: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 8 },
+  tabRow: { flexDirection: 'row' },
   tabItem: { flex: 1, alignItems: 'center', gap: 2 },
   tabIcon: { fontSize: 20 },
   tabLabel: { fontSize: 11, fontWeight: fonts.weight.medium },

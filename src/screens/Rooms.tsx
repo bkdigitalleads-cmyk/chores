@@ -12,7 +12,8 @@ import {
   View,
 } from 'react-native';
 import { useTheme, fonts } from '../theme';
-import { Card, CheckCircle, Chip, EmptyState, PillButton } from '../components';
+import { Card, CheckCircle, Chip, Column, EmptyState, PillButton, SCREEN_ORIENTATIONS } from '../components';
+import { column } from '../layout';
 import { useApp, FREE_ROOM_LIMIT } from '../state';
 import {
   daysBetween,
@@ -270,21 +271,23 @@ function RoomDetail({
   };
 
   return (
-    <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    <Modal visible animationType="slide" presentationStyle="pageSheet" supportedOrientations={SCREEN_ORIENTATIONS} onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: theme.bg }}>
-        <View style={[styles.header, { borderBottomColor: theme.border }]}>
-          <Pressable onPress={onClose} hitSlop={10}>
-            <Text style={[styles.headerBtn, { color: theme.accent }]}>Close</Text>
-          </Pressable>
-          <Text style={[styles.headerTitle, { color: theme.text }]} numberOfLines={1}>
-            {stats.room.emoji} {stats.room.name}
-          </Text>
-          <Pressable onPress={() => setRenaming((v) => !v)} hitSlop={10}>
-            <Text style={[styles.headerBtn, { color: theme.accent }]}>{renaming ? 'Close' : 'Edit'}</Text>
-          </Pressable>
+        <View style={[styles.headerBar, { borderBottomColor: theme.border }]}>
+          <Column style={styles.header}>
+            <Pressable onPress={onClose} hitSlop={10}>
+              <Text style={[styles.headerBtn, { color: theme.accent }]}>Close</Text>
+            </Pressable>
+            <Text style={[styles.headerTitle, { color: theme.text }]} numberOfLines={1}>
+              {stats.room.emoji} {stats.room.name}
+            </Text>
+            <Pressable onPress={() => setRenaming((v) => !v)} hitSlop={10}>
+              <Text style={[styles.headerBtn, { color: theme.accent }]}>{renaming ? 'Close' : 'Edit'}</Text>
+            </Pressable>
+          </Column>
         </View>
 
-        <ScrollView contentContainerStyle={styles.detailScroll} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[styles.detailScroll, column]} keyboardShouldPersistTaps="handled">
           {renaming ? (
             <Card theme={theme} style={{ marginBottom: 14 }}>
               <TextInput
@@ -431,21 +434,23 @@ function AddRoomSheet({
   const count = draft ? pickedCount([draft]) : 0;
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" supportedOrientations={SCREEN_ORIENTATIONS} onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: theme.bg }}>
-        <View style={[styles.header, { borderBottomColor: theme.border }]}>
-          <Pressable onPress={draft ? () => setDraft(null) : onClose} hitSlop={10}>
-            <Text style={[styles.headerBtn, { color: theme.textSecondary }]}>{draft ? '‹ Back' : 'Cancel'}</Text>
-          </Pressable>
-          <Text style={[styles.headerTitle, { color: theme.text }]} numberOfLines={1}>
-            {draft ? `${draft.emoji} ${draft.name}` : 'Add an area'}
-          </Text>
-          <View style={{ width: 56 }} />
+        <View style={[styles.headerBar, { borderBottomColor: theme.border }]}>
+          <Column style={styles.header}>
+            <Pressable onPress={draft ? () => setDraft(null) : onClose} hitSlop={10}>
+              <Text style={[styles.headerBtn, { color: theme.textSecondary }]}>{draft ? '‹ Back' : 'Cancel'}</Text>
+            </Pressable>
+            <Text style={[styles.headerTitle, { color: theme.text }]} numberOfLines={1}>
+              {draft ? `${draft.emoji} ${draft.name}` : 'Add an area'}
+            </Text>
+            <View style={{ width: 56 }} />
+          </Column>
         </View>
 
         {draft ? (
           <>
-            <ScrollView contentContainerStyle={styles.detailScroll} keyboardShouldPersistTaps="handled">
+            <ScrollView contentContainerStyle={[styles.detailScroll, column]} keyboardShouldPersistTaps="handled">
               <Text style={[styles.pickIntro, { color: theme.textSecondary }]}>
                 {draft.chores.length > 0
                   ? 'Tick the chores you do. We ticked the everyday ones. First dates are spread out so they don’t all land today.'
@@ -460,23 +465,25 @@ function AddRoomSheet({
                 />
               </View>
             </ScrollView>
-            <View style={[styles.sheetFooter, { borderTopColor: theme.border, backgroundColor: theme.bg }]}>
-              <PillButton
-                theme={theme}
-                label={
-                  saving
-                    ? 'Adding…'
-                    : count > 0
-                      ? `Add ${draft.name} with ${count} chore${count === 1 ? '' : 's'}`
-                      : `Add ${draft.name} with no chores yet`
-                }
-                onPress={save}
-                disabled={saving}
-              />
+            <View style={[styles.sheetFooterBar, { borderTopColor: theme.border, backgroundColor: theme.bg }]}>
+              <Column style={styles.sheetFooter}>
+                <PillButton
+                  theme={theme}
+                  label={
+                    saving
+                      ? 'Adding…'
+                      : count > 0
+                        ? `Add ${draft.name} with ${count} chore${count === 1 ? '' : 's'}`
+                        : `Add ${draft.name} with no chores yet`
+                  }
+                  onPress={save}
+                  disabled={saving}
+                />
+              </Column>
             </View>
           </>
         ) : (
-          <ScrollView contentContainerStyle={styles.detailScroll} keyboardShouldPersistTaps="handled">
+          <ScrollView contentContainerStyle={[styles.detailScroll, column]} keyboardShouldPersistTaps="handled">
             <View style={{ gap: 8 }}>
               {presets.map((p) => (
                 <Pressable
@@ -543,20 +550,22 @@ const styles = StyleSheet.create({
   roomName: { fontSize: 17, fontWeight: fonts.weight.semibold, flexShrink: 1 },
   roomMeta: { fontSize: 13, marginTop: 2 },
   limit: { fontSize: 12, textAlign: 'center', marginTop: 8 },
+  // The line under a sheet's header runs edge to edge; the row above it sits in the column.
+  headerBar: { borderBottomWidth: StyleSheet.hairlineWidth },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 18,
     paddingVertical: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   headerTitle: { fontSize: 17, fontWeight: fonts.weight.semibold, flexShrink: 1, textAlign: 'center' },
   headerBtn: { fontSize: 16, fontWeight: fonts.weight.semibold },
   detailScroll: { padding: 20, paddingBottom: 60 },
   detailSummary: { fontSize: 15, marginBottom: 4 },
   pickIntro: { fontSize: 15, lineHeight: 21 },
-  sheetFooter: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 30 },
+  sheetFooterBar: { borderTopWidth: StyleSheet.hairlineWidth },
+  sheetFooter: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 30 },
   chevron: { fontSize: 24, fontWeight: fonts.weight.medium },
   taskCard: {
     flexDirection: 'row',

@@ -1,6 +1,37 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Platform, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { Theme, fonts, freshnessColor } from './theme';
+import { column } from './layout';
+
+/**
+ * Which way up a sheet may be shown. An iPhone stays portrait, as the app does.
+ * An iPad turns freely, and a sheet that could not turn with it would lock the
+ * screen while it is open.
+ */
+export const SCREEN_ORIENTATIONS: ('portrait' | 'portrait-upside-down' | 'landscape' | 'landscape-left' | 'landscape-right')[] =
+  Platform.OS === 'ios' && Platform.isPad
+    ? ['portrait', 'portrait-upside-down', 'landscape', 'landscape-left', 'landscape-right']
+    : ['portrait'];
+
+/** What the app calls the thing it runs on, for lines such as "stay on this iPhone". */
+export const DEVICE_NAME = Platform.OS === 'ios' && Platform.isPad ? 'iPad' : 'iPhone';
+
+/**
+ * Holds its children to the app's column (src/layout.ts): full width on an
+ * iPhone, at most CONTENT_MAX_WIDTH and centered on an iPad. `fill` is for the
+ * part of a screen that takes the space left over (a tab's screen, a list).
+ */
+export function Column({
+  children,
+  fill = false,
+  style,
+}: {
+  children: React.ReactNode;
+  fill?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
+  return <View style={[column, fill && styles.fill, style]}>{children}</View>;
+}
 
 export function Card({
   theme,
@@ -244,6 +275,7 @@ export function EmptyState({
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   card: {
     borderRadius: 16,
     borderWidth: StyleSheet.hairlineWidth,

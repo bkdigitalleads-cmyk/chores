@@ -1,0 +1,27 @@
+// Stand-in for RevenueCat on the web render: Chores' live prices. Weekly and Yearly carry a 3 day free trial.
+const w: any = globalThis as any;
+const intro = { price: 0, priceString: '$0.00', periodNumberOfUnits: 3, periodUnit: 'DAY', cycles: 1 };
+const pkg = (type: string, id: string, price: number, introPrice: any = null) => ({
+  identifier: `$rc_${type.toLowerCase()}`,
+  packageType: type,
+  product: { identifier: id, title: type, price, priceString: `$${price.toFixed(2)}`, currencyCode: 'USD', introPrice },
+});
+const weekly = pkg('WEEKLY', 'chores_pro_weekly', 4.99, intro);
+const annual = pkg('ANNUAL', 'chores_pro_yearly', 29.99, intro);
+const lifetime = pkg('LIFETIME', 'chores_pro_lifetime', 59.99);
+const info = () => ({ entitlements: { active: w.__PRO ? { pro: {} } : {} } });
+export const LOG_LEVEL = { ERROR: 'ERROR' };
+export const INTRO_ELIGIBILITY_STATUS = { INTRO_ELIGIBILITY_STATUS_ELIGIBLE: 2 };
+const Purchases = {
+  setLogLevel() {},
+  configure() {},
+  getCustomerInfo: async () => info(),
+  addCustomerInfoUpdateListener() {},
+  removeCustomerInfoUpdateListener() {},
+  getOfferings: async () => ({ current: { identifier: 'default', availablePackages: [annual, weekly, lifetime], weekly, annual, lifetime } }),
+  purchasePackage: async () => ({ customerInfo: info() }),
+  restorePurchases: async () => info(),
+  checkTrialOrIntroductoryPriceEligibility: async (ids: string[]) =>
+    Object.fromEntries(ids.map((id) => [id, { status: w.__NO_TRIAL ? 1 : 2 }])),
+};
+export default Purchases;

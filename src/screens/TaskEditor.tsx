@@ -13,7 +13,8 @@ import {
   View,
 } from 'react-native';
 import { useTheme, fonts } from '../theme';
-import { Chip, PillButton, ProBadge } from '../components';
+import { Chip, Column, PillButton, ProBadge, SCREEN_ORIENTATIONS } from '../components';
+import { column } from '../layout';
 import { useApp } from '../state';
 import {
   deleteTask,
@@ -174,22 +175,24 @@ export default function TaskEditor({ target, onClose }: { target: EditorTarget |
   };
 
   return (
-    <Modal visible={target != null} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    <Modal visible={target != null} animationType="slide" presentationStyle="pageSheet" supportedOrientations={SCREEN_ORIENTATIONS} onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1, backgroundColor: theme.bg }}
       >
-        <View style={[styles.header, { borderBottomColor: theme.border }]}>
-          <Pressable onPress={onClose} hitSlop={10}>
-            <Text style={[styles.headerBtn, { color: theme.textSecondary }]}>Cancel</Text>
-          </Pressable>
-          <Text style={[styles.headerTitle, { color: theme.text }]}>{isEdit ? 'Edit chore' : 'New chore'}</Text>
-          <Pressable onPress={save} hitSlop={10} disabled={saving}>
-            <Text style={[styles.headerBtn, { color: theme.accent, fontWeight: fonts.weight.bold }]}>Save</Text>
-          </Pressable>
+        <View style={[styles.headerBar, { borderBottomColor: theme.border }]}>
+          <Column style={styles.header}>
+            <Pressable onPress={onClose} hitSlop={10}>
+              <Text style={[styles.headerBtn, { color: theme.textSecondary }]}>Cancel</Text>
+            </Pressable>
+            <Text style={[styles.headerTitle, { color: theme.text }]}>{isEdit ? 'Edit chore' : 'New chore'}</Text>
+            <Pressable onPress={save} hitSlop={10} disabled={saving}>
+              <Text style={[styles.headerBtn, { color: theme.accent, fontWeight: fonts.weight.bold }]}>Save</Text>
+            </Pressable>
+          </Column>
         </View>
 
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[styles.scroll, column]} keyboardShouldPersistTaps="handled">
           <TextInput
             style={[styles.nameInput, { color: theme.text, borderBottomColor: theme.border }]}
             value={name}
@@ -361,13 +364,14 @@ export default function TaskEditor({ target, onClose }: { target: EditorTarget |
 }
 
 const styles = StyleSheet.create({
+  // The line under a sheet's header runs edge to edge; the row above it sits in the column.
+  headerBar: { borderBottomWidth: StyleSheet.hairlineWidth },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 18,
     paddingVertical: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   headerTitle: { fontSize: 17, fontWeight: fonts.weight.semibold },
   headerBtn: { fontSize: 16 },
