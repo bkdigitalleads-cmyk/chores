@@ -5,7 +5,6 @@ import {
   Modal,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Switch,
   Text,
@@ -13,7 +12,7 @@ import {
   View,
 } from 'react-native';
 import { useTheme, fonts } from '../theme';
-import { Chip, Column, PillButton, ProBadge, SCREEN_ORIENTATIONS } from '../components';
+import { Chip, Column, PillButton, ProBadge, SCREEN_ORIENTATIONS, ScrollView, useKeyboardOffset } from '../components';
 import { column } from '../layout';
 import { useApp } from '../state';
 import {
@@ -69,6 +68,7 @@ export default function TaskEditor({ target, onClose }: { target: EditorTarget |
 
   const isEdit = target?.taskId != null;
   const today = todayIso();
+  const keyboardOffset = useKeyboardOffset();
 
   useEffect(() => {
     if (!target) return;
@@ -178,6 +178,7 @@ export default function TaskEditor({ target, onClose }: { target: EditorTarget |
     <Modal visible={target != null} animationType="slide" presentationStyle="pageSheet" supportedOrientations={SCREEN_ORIENTATIONS} onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        {...keyboardOffset}
         style={{ flex: 1, backgroundColor: theme.bg }}
       >
         <View style={[styles.headerBar, { borderBottomColor: theme.border }]}>

@@ -5,14 +5,13 @@ import {
   Modal,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
 import { useTheme, fonts } from '../theme';
-import { Card, CheckCircle, Chip, Column, EmptyState, PillButton, SCREEN_ORIENTATIONS } from '../components';
+import { Card, CheckCircle, Chip, Column, EmptyState, PillButton, SCREEN_ORIENTATIONS, ScrollView, useKeyboardOffset } from '../components';
 import { column } from '../layout';
 import { useApp, FREE_ROOM_LIMIT } from '../state';
 import {
@@ -432,10 +431,15 @@ function AddRoomSheet({
   };
 
   const count = draft ? pickedCount([draft]) : 0;
+  const keyboardOffset = useKeyboardOffset();
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" supportedOrientations={SCREEN_ORIENTATIONS} onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: theme.bg }}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        {...keyboardOffset}
+        style={{ flex: 1, backgroundColor: theme.bg }}
+      >
         <View style={[styles.headerBar, { borderBottomColor: theme.border }]}>
           <Column style={styles.header}>
             <Pressable onPress={draft ? () => setDraft(null) : onClose} hitSlop={10}>

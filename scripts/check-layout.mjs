@@ -113,3 +113,21 @@ test('wording: the app says iPad on an iPad', () => {
   for (const f of [...SCREENS, 'App.tsx']) assert.ok(!/(this|your) iPhone/.test(code(f)), f);
   assert.match(src('src/chart.ts'), /Made with Chores: Cleaning Schedule for iPhone and iPad<\/div>/);
 });
+
+test('typing: the keyboard does not cover the box being typed in (sheets and setup)', () => {
+  const c = code('src/components.tsx');
+  // A KeyboardAvoidingView inside a sheet starts below the top of the screen; this makes up the difference.
+  assert.match(c, /export function useKeyboardOffset\(\)/);
+  assert.match(c, /keyboardVerticalOffset: Math\.max\(0, window\.height - viewHeight\)/);
+  // The app's own ScrollView brings the focused box into view once the keyboard is up.
+  assert.match(c, /export function ScrollView\(props: ScrollViewProps\)/);
+  assert.match(c, /Keyboard\.addListener\('keyboardDidShow'/);
+  for (const f of ['src/screens/Rooms.tsx', 'src/screens/TaskEditor.tsx', 'src/screens/Setup.tsx']) {
+    const s = code(f);
+    assert.ok(!/import \{[^}]*\bScrollView\b[^}]*\} from 'react-native'/.test(s), `${f} uses the app's ScrollView`);
+    assert.match(s, /import \{[^}]*\bScrollView\b[^}]*\} from '\.\.\/components'/, f);
+    const all = count(s, /<KeyboardAvoidingView\b/g);
+    assert.ok(all > 0, f);
+    assert.equal(count(s, /<KeyboardAvoidingView\s+behavior=\{Platform\.OS === 'ios' \? 'padding' : undefined\}\s+\{\.\.\.keyboardOffset\}/g), all, f);
+  }
+});
