@@ -1,0 +1,82 @@
+// Renders the real Chores screens (web export, native modules stood in) at phone and iPad sizes.
+const { chromium } = require(process.env.NPMG + '/playwright');
+const OUT = __dirname + '/out';
+const TAG = process.argv[2] || 'new';
+const CSS = `* { font-family: Inter, -apple-system, sans-serif !important; }
+  textarea, input { caret-color: transparent !important; }`;
+const SIZES = { phone: [440, 956], mid: [393, 852], se: [375, 667], ipadP: [834, 1210], ipadL: [1210, 834], ipad13P: [1032, 1376], split: [507, 1210] };
+async function open(browser, size, { pro = true, onboarded = false, scheme = 'light' } = {}) {
+  const [width, height] = SIZES[size];
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, colorScheme: scheme, hasTouch: true });
+  await ctx.clock.setFixedTime(new Date('2026-12-16T09:41:00'));
+  await ctx.addInitScript(({ pro, onboarded, pad }) => {
+    if (onboarded) localStorage.setItem('chores.onboarded.v1', '1');
+    localStorage.setItem('chores.installDay.v1', '2026-10-01');
+    window.__PRO = pro; window.__PAD = pad;
+  }, { pro, onboarded, pad: size.startsWith('ipad') || size === 'split' });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => console.log('pageerror', size, e.message.slice(0, 200)));
+  p.on('console', (m) => { if (m.type() === 'error' && !/promo\.json|Failed to load resource|ERR_/.test(m.text())) console.log('console.error', size, m.text().slice(0, 200)); });
+  await p.goto('http://localhost:' + (process.env.PORT || 8140) + '/');
+  await p.addStyleTag({ content: CSS });
+  await p.waitForTimeout(1500);
+  return p;
+}
+const shot = (p, size, name) => p.screenshot({ path: `${OUT}/${TAG}-${size}-${name}.png` });
+const tap = async (p, text, { last = false, exact = true, wait = 600 } = {}) => {
+  const l = p.getByText(text, { exact });
+  await (last ? l.last() : l.first()).click();
+  await p.waitForTimeout(wait);
+};
+(async () => {
+  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const sizes = (process.argv[3] || 'phone,mid,se,ipadP,ipadL,ipad13P,split').split(',');
+  for (const size of sizes) {
+    // Free user, first launch: the upgrade screen, then setup.
+    let p = await open(browser, size, { pro: false });
+    await p.waitForTimeout(1200);
+    await shot(p, size, '01-paywall');
+    await tap(p, '✕', { wait: 900 });
+    await shot(p, size, '02-setup');
+    await p.context().close();
+
+    // Pro, first launch to a full app: three areas, their chores, the question, then every tab and sheet.
+    p = await open(browser, size, { pro: true });
+    for (const a of ['Kitchen', 'Bathroom', 'Living room']) await tap(p, a, { wait: 200 }).catch(() => console.log('no area', a));
+    await tap(p, 'Next: pick the chores', { wait: 800 });
+    await shot(p, size, '03-setup-chores');
+    await tap(p, /^Add \d+ chores?$/, { exact: false, wait: 1200 });
+    await shot(p, size, '04-question');
+    await tap(p, 'Skip', { wait: 1200 });
+    await shot(p, size, '05-today');
+    await tap(p, '+', { last: true, wait: 900 });
+    await shot(p, size, '06-new-chore');
+    await tap(p, 'Cancel', { wait: 700 });
+    await tap(p, 'Areas', { last: true, wait: 800 });
+    await shot(p, size, '07-areas');
+    await tap(p, 'Kitchen', { wait: 900 });
+    await shot(p, size, '08-area');
+    await tap(p, 'Close', { wait: 700 });
+    await tap(p, '+ Add an area', { wait: 900 });
+    await shot(p, size, '09-add-area');
+    await tap(p, 'Bedroom', { wait: 800 }).catch(() => console.log('no Bedroom preset'));
+    await shot(p, size, '10-add-area-chores');
+    await tap(p, '‹ Back', { wait: 400 }).catch(() => {});
+    await tap(p, 'Cancel', { wait: 700 });
+    await tap(p, 'Chart', { last: true, wait: 800 });
+    await shot(p, size, '11-chart');
+    await tap(p, 'Add your household', { wait: 900 }).catch(() => tap(p, '+ Add a person', { wait: 900 }).catch(() => console.log('no add person')));
+    await shot(p, size, '12-person');
+    await tap(p, 'Cancel', { wait: 700 }).catch(() => {});
+    await tap(p, 'Settings', { last: true, wait: 800 });
+    await shot(p, size, '13-settings');
+    await p.context().close();
+
+    // Dark, free, empty Today.
+    p = await open(browser, size, { pro: false, onboarded: true, scheme: 'dark' });
+    await shot(p, size, '14-empty-dark');
+    await p.context().close();
+    console.log('done', size);
+  }
+  await browser.close();
+})().catch((e) => { console.error(e); process.exit(1); });

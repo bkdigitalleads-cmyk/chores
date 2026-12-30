@@ -27,7 +27,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test": "node --test scripts/check-review-rules.mjs scripts/check-paywall-layout.mjs"
+    "test": "node --test scripts/check-review-rules.mjs scripts/check-paywall-layout.mjs scripts/check-layout.mjs"
   },
   "private": true
 }

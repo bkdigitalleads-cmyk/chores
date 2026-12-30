@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme, fonts } from '../theme';
-import { PillButton } from '../components';
+import { PillButton, ScrollView, useKeyboardOffset } from '../components';
 import { useApp, FREE_ROOM_LIMIT } from '../state';
 import { PRESET_ROOMS } from '../presets';
 import { todayIso } from '../db';
@@ -60,10 +60,15 @@ export default function Setup({ onDone }: { onDone: () => void }) {
   };
 
   const count = pickedCount(drafts);
+  const keyboardOffset = useKeyboardOffset();
 
   if (step === 2) {
     return (
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: theme.bg }}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        {...keyboardOffset}
+        style={{ flex: 1, backgroundColor: theme.bg }}
+      >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <Pressable onPress={() => setStep(1)} hitSlop={10} style={{ alignSelf: 'flex-start' }}>
             <Text style={[styles.back, { color: theme.accent }]}>‹ Back</Text>

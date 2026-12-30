@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 import React, { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useTheme, fonts } from '../theme';
-import { Card, SectionTitle } from '../components';
+import { Card, DEVICE_NAME, SectionTitle } from '../components';
 import { useApp } from '../state';
 import { deleteAllData } from '../db';
 import { restorePurchases, isBillingAvailable, getOffering } from '../purchases';
@@ -92,7 +92,7 @@ export default function SettingsScreen() {
           <Text style={[styles.upsellTitle, { color: theme.accent }]}>Chores Pro is on</Text>
           <Text style={[styles.upsellSub, { color: theme.text }]}>
             {promoGrant
-              ? `${promoGrant.label} offer. Unlocked on this iPhone for good.`
+              ? `${promoGrant.label} offer. Unlocked on this ${DEVICE_NAME} for good.`
               : 'Thanks for supporting a small, independent app.'}
           </Text>
         </Card>
@@ -121,7 +121,7 @@ export default function SettingsScreen() {
       <SectionTitle theme={theme}>Privacy & data</SectionTitle>
       <Card theme={theme}>
         <Text style={[styles.privacyNote, { color: theme.textSecondary }]}>
-          Your areas, chores, and household stay on this iPhone. No account, no cloud, no tracking.
+          {`Your areas, chores, and household stay on this ${DEVICE_NAME}. No account, no cloud, no tracking.`}
         </Text>
       </Card>
 

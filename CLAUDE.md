@@ -5,7 +5,8 @@
 Part of Brian's iOS app portfolio (nine apps, seller bkdigitalleads-cmyk). Expo SDK 57, React Native, TypeScript, expo-sqlite, RevenueCat.
 
 - Bundle ID: com.bwk.chores. App Store app ID: 6816576872. GitHub: bkdigitalleads-cmyk/chores.
-- Live in the store as of Oct 15, 2026: version 1.0.2, build 6.
+- Live in the store as of Oct 15, 2026: version 1.0.2, build 6. (Out of date: 1.0.5 build 9 went live Dec 22, 2026. NOTES.md has the history.)
+- iPad from 1.0.6: the app is one centered column (src/layout.ts, `Column` in src/components.tsx). New screens and sheets go in the column; scripts/check-layout.mjs checks it.
 - Lifetime IAP chores_pro_lifetime is FREE ($0) Oct 16 to 18, 2026 (launch offer). promo.json at the repo root stays {} (fallback only; Cowork decides). Rating ask after the first checked-off chore (1.0.2).
 
 ## How shipping works (read before every push)
