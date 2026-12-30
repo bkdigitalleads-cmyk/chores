@@ -2,6 +2,8 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-12-30: no version or build change, website only. 1.0.6 (build 10), the first version for iPad, went live on the App Store this morning (approved about 9:24am ET). The site now says iPhone and iPad where it describes what the app runs on: the home page description, the cancel, privacy and Android answers (in the visible text and in the FAQ data), the support page and the privacy page. Page titles, the badge and the guide pages still say "for iPhone", on purpose: they are true and they are what the pages rank on; change them only with Brian. Checked: npm test passes (34); the three pages read through.
+
 - 2026-12-29: 1.0.6 build 10, same pull request (version and build unchanged, no app code): the 13 inch iPad store screenshots and the store notes. Why: Apple asks for iPad screenshots before an iPad version can be submitted, and this was the last thing the release waited on.
   - store/screenshots/ipad-13: five images, 2064 x 2752, with the iPhone set's five headlines (Cleaning Schedule, Every Room on Its Own Rhythm, A Chore Chart for the Family, Print It for the Fridge, Tick the Chores You Do). Each shows the app's real screen at an iPad's size with the centered column; the fourth is page 1 of the chart the app prints.
   - How: the app's screens run in a browser from a scratch copy of this branch, then store/compose_screenshots_ipad.py adds the headlines. The steps and the stand-in files are in store/renders/1.0.6-ipad (README.md and harness/).
