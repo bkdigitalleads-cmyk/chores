@@ -1,0 +1,94 @@
+// Renders the Chores screens for the 13 inch iPad store images (web export of the real screens, native modules stood in).
+// Usage: NPMG=$(npm root -g) node shoot.js   (the web export served on port 8140)
+const { chromium } = require(process.env.NPMG + '/playwright');
+const OUT = __dirname + '/raw';
+const CSS = `* { font-family: Inter, -apple-system, sans-serif !important; }
+  textarea, input { caret-color: transparent !important; }`;
+const W = 834, H = 1194, DSF = 2.5;
+const tap = async (p, text, { last = false, exact = true, wait = 600 } = {}) => {
+  const l = p.getByText(text, { exact });
+  await (last ? l.last() : l.first()).click();
+  await p.waitForTimeout(wait);
+};
+const shot = (p, name) => p.screenshot({ path: `${OUT}/${name}.png` });
+// Tick the chore called `name` on Today; with a household, `who` is the button picked in "Who did it?".
+const tick = async (p, name, who) => {
+  await p.evaluate((w) => { window.__ALERT_PICK = w; }, who || null);
+  const ok = await p.evaluate((name) => {
+    document.querySelectorAll('[data-pick]').forEach((e) => e.removeAttribute('data-pick'));
+    const boxes = [...document.querySelectorAll('[role="checkbox"]')].filter((b) => b.getAttribute('aria-checked') !== 'true' && b.offsetParent !== null);
+    for (const b of boxes) {
+      const row = b.parentElement;
+      if (row && [...row.querySelectorAll('div')].some((d) => d.textContent === name)) { b.setAttribute('data-pick', '1'); return true; }
+    }
+    return false;
+  }, name);
+  if (!ok) { console.log('no unchecked chore', name); return; }
+  await p.locator('[data-pick="1"]').first().click();
+  await p.waitForTimeout(700);
+};
+const addPerson = async (p, name, first) => {
+  if (first) await tap(p, 'Add your household', { wait: 800 });
+  else await tap(p, '+ Add a person', { wait: 800 });
+  await p.getByPlaceholder('Name').fill(name);
+  await p.waitForTimeout(200);
+  await tap(p, 'Save', { wait: 800 });
+};
+(async () => {
+  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DSF, colorScheme: 'dark', hasTouch: true });
+  await ctx.clock.setFixedTime(new Date('2026-09-27T09:41:00'));
+  await ctx.addInitScript(() => {
+    localStorage.setItem('chores.installDay.v1', '2026-09-01');
+    window.__PRO = true; window.__PAD = true;
+  });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => console.log('pageerror', e.message.slice(0, 200)));
+  await p.goto('http://localhost:8140/');
+  await p.addStyleTag({ content: CSS });
+  await p.waitForTimeout(1500);
+  for (const a of ['Kitchen', 'Bathroom', 'Laundry', 'Dog', 'Yard', 'Car', 'Plants']) await tap(p, a, { wait: 200 });
+  await tap(p, 'Next: pick the chores', { wait: 800 });
+  await tap(p, /^Add \d+ chores?$/, { exact: false, wait: 1200 });
+  await tap(p, 'Skip', { wait: 1200 });
+
+  // The household first, so each tick can say who did it.
+  await tap(p, 'Chart', { last: true, wait: 800 });
+  await addPerson(p, 'William', true);
+  await addPerson(p, 'Matthew', false);
+  await addPerson(p, 'David', false);
+
+  await tap(p, 'Today', { last: true, wait: 800 });
+  await tick(p, 'Wipe counters', 'William');
+  await tick(p, 'Morning walk', 'Matthew');
+  await tick(p, 'Feed the dog', 'David');
+  await p.waitForTimeout(600);
+  await shot(p, 'today');
+
+  await tap(p, 'Areas', { last: true, wait: 800 });
+  await shot(p, 'areas');
+  await tap(p, '+ Add an area', { wait: 900 });
+  await tap(p, 'Living room', { wait: 900 });
+  await shot(p, 'checklist');
+  await tap(p, '‹ Back', { wait: 400 }).catch(() => {});
+  await tap(p, 'Cancel', { wait: 700 });
+
+  // A few more for the chart, then the chart and its printed page.
+  await tap(p, 'Today', { last: true, wait: 800 });
+  await tick(p, 'Do the dishes', 'Matthew');
+  await tick(p, 'Take out the trash', 'William');
+  await tick(p, 'Water the garden', 'David');
+  await tap(p, 'Chart', { last: true, wait: 900 });
+  await shot(p, 'chart');
+  await tap(p, /Print this week/, { exact: false, wait: 1200 });
+  const html = await p.evaluate(() => window.__PRINT_HTML || '');
+  console.log('print html', html.length);
+  require('fs').writeFileSync(__dirname + '/chart.html', html);
+  // The printed chart, as the PDF Chromium makes from the app's own HTML (US Letter, like the app).
+  const pctx = await browser.newContext();
+  const pp = await pctx.newPage();
+  await pp.setContent(html);
+  await pp.waitForTimeout(500);
+  await pp.pdf({ path: __dirname + '/chart.pdf', width: '612px', height: '792px', printBackground: true });
+  await browser.close();
+})().catch((e) => { console.error(e); process.exit(1); });

@@ -17,7 +17,8 @@ Gate 1 numbers (ASOMobile, US iPhone, Sep 27 2026): chores 438 / Apple prev 39; 
 **Spanish (Mexico)** (from 1.0.3): until 1.0.2 an exact copy of the English listing, so it added nothing. Now its own English name and words for US search.
 - Name (27/30): `Chore Tracker: Cleaning App`
 - Subtitle (28/30): `Household Chores & Checklist`
-- Keywords (91/100): `tidy,laundry,declutter,housekeeping,points,streak,weekly,home,spotless,shared,routines,list`
+- Keywords (92/100): `tidy,laundry,declutter,housekeeping,points,streak,weekly,home,housework,shared,routines,list`
+- `housework` replaces `spotless` from 1.0.6 (keyword check of Dec 28, 2026: about 104 US searches a day; Brian agreed the rule that night).
 - `points` and `streak` replace `reward` and `allowance` (Brian, Nov 24): the app has points per chore on the chart and a streak on Today, but no rewards or allowance.
 
 ## Extra listings indexed for US search
@@ -86,7 +87,7 @@ Small fixes and improvements.
 ## What's New (1.0.6), draft for Brian, every listing
 Chores now works on iPad, in portrait and landscape.
 
-1.0.6 is the first version for iPad (app.json `supportsTablet`). To do in App Store Connect before it is submitted: 13 inch iPad screenshots (2064 x 2752) for each listing that has iPhone screenshots, and the description line "Everything stays on your iPhone" becomes "Everything stays on your device". Apple does not let a later version drop iPad. After it is live: the website says "for iPhone" in its titles and "made for iPhone" in the Android answer.
+1.0.6 is the first version for iPad (app.json `supportsTablet`). The 13 inch iPad screenshots (2064 x 2752) are in store/screenshots/ipad-13, five images with the iPhone set's headlines (made Dec 29, 2026 by store/compose_screenshots_ipad.py; see store/renders/1.0.6-ipad/README.md). To do in App Store Connect before it is submitted: those screenshots on each listing that has iPhone screenshots, and the description line "Everything stays on your iPhone" becomes "Everything stays on your device". Apple does not let a later version drop iPad. After it is live: the website says "for iPhone" in its titles and "made for iPhone" in the Android answer.
 
 ## Launch offers (1.0.1+)
 The app reads `promo.json` from the Chores site on launch. Put a window in it and Pro unlocks (for good, on that iPhone) for anyone who opens the app inside the window:

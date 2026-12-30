@@ -2,6 +2,14 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2026-12-29: 1.0.6 build 10, same pull request (version and build unchanged, no app code): the 13 inch iPad store screenshots and the store notes. Why: Apple asks for iPad screenshots before an iPad version can be submitted, and this was the last thing the release waited on.
+  - store/screenshots/ipad-13: five images, 2064 x 2752, with the iPhone set's five headlines (Cleaning Schedule, Every Room on Its Own Rhythm, A Chore Chart for the Family, Print It for the Fridge, Tick the Chores You Do). Each shows the app's real screen at an iPad's size with the centered column; the fourth is page 1 of the chart the app prints.
+  - How: the app's screens run in a browser from a scratch copy of this branch, then store/compose_screenshots_ipad.py adds the headlines. The steps and the stand-in files are in store/renders/1.0.6-ipad (README.md and harness/).
+  - Not the same as a real iPad: the text is Inter and the emoji are the browser's, not Apple's; there is no status bar. The iPhone set is from real captures.
+  - store/metadata.md: where the images are, and `housework` in place of `spotless` in the Spanish (Mexico) keywords, to be entered with 1.0.6.
+  - Checked: each image opened and looked at (no half rows at the cut, nothing clipped, names and numbers agree between Today and Chart); all five are 2064 x 2752 RGB with no transparency; npx tsc --noEmit clean; npm test passes.
+  - This build is to be made on Brian's Mac, not in Expo's cloud. When the pull request is merged after that, the merge commit message must carry `[eas skip]`, or the EAS workflow builds number 10 a second time and the upload fails.
+
 - 2026-12-26: 1.0.6 build 10, same pull request (still unmerged, version and build unchanged): the keyboard no longer covers the box being typed in. Why: on Dec 26 the iPad branch was run in the iOS simulator on Brian's Mac (a scratch copy built with Xcode 27). On the 13 inch iPad the "Or make your own" name box in Add an area sat under the keyboard, and the Notes box in Edit chore was fully hidden with the iPad on its side. The same test on a simulated iPhone 17 showed the live app does it too: both boxes are under the keyboard until scrolled by hand. So this fixes the iPhone as well.
   - Cause: these screens sit in a KeyboardAvoidingView (padding). That view assumes it starts at the top of the screen. A page sheet, and setup below the status bar, start lower, so the padding came up short by that gap, and nothing brought the focused box into view.
   - src/components.tsx: `useKeyboardOffset()` gives a KeyboardAvoidingView the gap (window height less the view's own height) as its keyboardVerticalOffset. A `ScrollView` of the app's own wraps React Native's and scrolls the box being typed in into view when the keyboard has come up, when the view changes size, when a box takes focus and when the content grows.

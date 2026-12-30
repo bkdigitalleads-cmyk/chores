@@ -1,0 +1,8 @@
+// Stand-in for expo-print on the web render: keeps the chart's HTML so the script can print it with Chromium.
+export async function printToFileAsync(o: { html: string }) {
+  (globalThis as any).__PRINT_HTML = o.html;
+  return { uri: 'file:///chart.pdf' };
+}
+export async function printAsync() {
+  return {};
+}
