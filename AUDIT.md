@@ -1,6 +1,7 @@
 # Chores audit (Oct 15 2026)
 ## Findings
 1. [MED] Today tab shows yesterday's list when the app is reopened the next day
+   - FIXED in the version after 1.0.6 (branch claude/today-after-midnight, pull request, not merged yet; the version number goes here when it ships)
    - Where: src/screens/Today.tsx:39-57 (today and load only change on re-render) and :92 (date line); nothing in the app listens for AppState
    - What happens: The user ticks chores off at night, and the app stays suspended in memory. Next morning they open it and still see yesterday's date, "All caught up" and yesterday's done list. None of today's chores show until they switch tabs or tick something. This is the core daily screen.
    - Fix: In Today, subscribe to AppState 'change' and call load() (or bumpData()) when the state becomes 'active'. Recompute today inside load from todayIso().
