@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme, fonts } from '../theme';
 import { Card, CheckCircle, Chip, EmptyState, PillButton, ProgressBar, SectionTitle } from '../components';
@@ -37,6 +37,16 @@ export default function TodayScreen({
   const [loaded, setLoaded] = useState(false);
   const [showAllUpcoming, setShowAllUpcoming] = useState(false);
   const today = todayIso();
+
+  // The day can change while the app waits in the background. Coming back to the front redraws this screen,
+  // so `today` is read again; when it is a new day, `load` below runs again with it.
+  const [, setWoke] = useState(0);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setWoke((n) => n + 1);
+    });
+    return () => sub.remove();
+  }, []);
 
   const load = useCallback(async () => {
     const [ts, ms, cs, st] = await Promise.all([

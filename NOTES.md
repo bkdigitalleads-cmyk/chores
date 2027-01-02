@@ -2,6 +2,12 @@
 
 Newest first. One entry per commit: date, version/build, what changed and why.
 
+- 2027-01-01: App code, for the version after 1.0.6 build 10 (branch claude/today-after-midnight, pull request, NOT merged, no build). Today shows today's list after a night in the background.
+  - What changed: src/screens/Today.tsx: the Today tab listens for the app coming back to the front and redraws. The date is read again, and when it is a new day the list, the done list and the streak reload.
+  - Why: The date was only read when the screen happened to redraw. Someone who ticked chores off at night and opened the app the next morning saw yesterday's date, "All caught up" and yesterday's done list until they switched tabs. Oct 15 audit number 1, still true in the Jan 1 check.
+  - Before merging: raise ios.buildNumber (and the version) in app.json; this branch leaves them alone. Merging touches src/, so it builds.
+  - Noticed, not changed: AUDIT.md numbers 2 to 5 are still true (Jan 1 check). The app does not re-read Pro when it comes back to the front. A phone left open on this screen across midnight still waits for the next touch or return to redraw.
+  - Checked: npx tsc --noEmit passes, npm test 34 of 34. Not run in the simulator or on a phone: needs a date change with the app in the background. No purchases code, product id or database code touched.
 - 2026-12-30: no version or build change, website only. 1.0.6 (build 10), the first version for iPad, went live on the App Store this morning (approved about 9:24am ET). The site now says iPhone and iPad where it describes what the app runs on: the home page description, the cancel, privacy and Android answers (in the visible text and in the FAQ data), the support page and the privacy page. Page titles, the badge and the guide pages still say "for iPhone", on purpose: they are true and they are what the pages rank on; change them only with Brian. Checked: npm test passes (34); the three pages read through.
 
 - 2026-12-29: 1.0.6 build 10, same pull request (version and build unchanged, no app code): the 13 inch iPad store screenshots and the store notes. Why: Apple asks for iPad screenshots before an iPad version can be submitted, and this was the last thing the release waited on.
